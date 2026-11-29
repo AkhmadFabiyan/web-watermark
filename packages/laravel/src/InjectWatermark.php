@@ -12,14 +12,16 @@ class InjectWatermark
         private ?string $author = null,
         private bool $console = true,
         private ?Closure $nonce = null, // returns the page's CSP nonce, if the app uses one
+        private ?Closure $og = null, // fn(string $html): ?string  OG image URL when the page has none
     ) {}
 
     public function handle(Request $request, Closure $next)
     {
+        // Runs after the view is rendered, so it sees the page's final <head>.
         $response = $next($request);
         $console = $this->console && $this->author;
 
-        if ((! $this->token && ! $console) || ! str_contains((string) $response->headers->get('Content-Type'), 'text/html')) {
+        if ((! $this->token && ! $console && ! $this->og) || ! str_contains((string) $response->headers->get('Content-Type'), 'text/html')) {
             return $response;
         }
 
@@ -45,6 +47,14 @@ class InjectWatermark
             $tag .= "<script{$attr}>console.log({$msg},'font-weight:bold')</script>\n";
         }
 
-        return $response->setContent(substr_replace($content, $tag, $pos, 0));
+        if ($this->og && ($url = ($this->og)($content))) {
+            $url = htmlspecialchars($url, ENT_QUOTES);
+            $tag .= "<meta property=\"og:image\" content=\"{$url}\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n";
+            if (stripos($content, 'twitter:card') === false) {
+                $tag .= "<meta name=\"twitter:card\" content=\"summary_large_image\">\n";
+            }
+        }
+
+        return $tag === '' ? $response : $response->setContent(substr_replace($content, $tag, $pos, 0));
     }
 }

@@ -18,6 +18,11 @@ Seperti tanda tangan pelukis di balik kanvas. Setiap halaman website klien memua
 
 - **Meta tag + komentar HTML** berisi token bertanda tangan Ed25519. Tidak terlihat pengunjung, tapi ada di View Source.
 - **Pesan di console** `Built by Akhmad Fabiyan A.M.M (akhmadfabiyan.com)`.
+- **Gambar OG otomatis**, hanya kalau situs belum punya: logo + nama + apa yang ditawarkan, dengan warna dari `theme-color` situs. OG yang sudah ada tidak pernah ditimpa.
+
+<p align="center">
+  <img src="docs/og-example.png" alt="Contoh gambar OG yang dibuat otomatis" width="600">
+</p>
 
 Token hanya bisa dibuat dengan private key milik pengembang. Kalau token diubah atau dipalsukan, `verify` langsung menolaknya. Tidak ada request jaringan, cookie, pelacakan, atau kill switch. Lihat [LEGAL.md](LEGAL.md) untuk dasar hukum, garis merah, dan klausul kontrak.
 
@@ -38,6 +43,17 @@ composer update akhmadfabiyan/web-watermark
 
 Selesai. Tidak ada file, config, atau `.env` yang perlu disentuh. Service provider auto-discovered, middleware otomatis masuk grup `web`. Respons JSON, file, dan streaming tidak disentuh.
 
+Gambar OG dibuat di akhir, setelah halaman selesai dirender. Middleware mengecek `<head>` final, dan kalau belum ada `og:image`, ia menambahkan link ke `/_watermark/og`. Link itu ditandatangani dengan `APP_KEY`, jadi tidak bisa dipakai orang lain untuk membuat gambar dengan teks sembarangan. Data gambarnya:
+
+| Bagian | Diambil dari (urutan prioritas) |
+|---|---|
+| Nama | `og:site_name` → `APP_NAME` (kalau bukan "Laravel") → `<title>` |
+| Yang ditawarkan | `<meta name="description">` → `og:description` |
+| Warna tema | `<meta name="theme-color">` (hex) → biru tua default |
+| Logo | `apple-touch-icon` / `icon` berformat PNG/JPG/WebP di folder `public/` → huruf awal nama |
+
+Butuh ekstensi PHP GD dengan FreeType (bawaan hampir semua hosting). Tanpa GD, fitur OG otomatis mati sendiri.
+
 ### Next.js (App & Pages Router): satu baris
 
 ```powershell
@@ -52,6 +68,30 @@ import { Watermark } from '@akhmadfabiyan/web-watermark';
 <Watermark />
 ```
 
+#### Gambar OG otomatis (Next)
+
+Next tidak memberi library kesempatan untuk melihat apakah halaman sudah punya OG, jadi perlu dua langkah kecil:
+
+1. Bungkus metadata di `app/layout.tsx` dengan `withOg`. Gambar hanya ditambahkan kalau `openGraph.images` belum ada:
+
+   ```tsx
+   import { withOg } from '@akhmadfabiyan/web-watermark/og';
+
+   export const metadata = withOg({
+     metadataBase: new URL('https://klien.com'),
+     title: 'Toko Kopi Nusantara',
+     description: 'Kopi lokal sangrai harian.',
+   });
+   ```
+
+2. Buat file `app/watermark-og/route.ts` berisi satu baris:
+
+   ```ts
+   export { GET } from '@akhmadfabiyan/web-watermark/og';
+   ```
+
+Gambar dibuat dari HTML beranda situs itu sendiri: `og:site_name` / `<title>`, `description`, `theme-color` (dari `export const viewport = { themeColor }`), dan icon PNG/JPG/SVG. `metadataBase` wajib diisi di luar Vercel, supaya URL gambar OG-nya absolut.
+
 ## Opsional
 
 | Mau apa | Laravel (`.env`) | Next |
@@ -59,6 +99,8 @@ import { Watermark } from '@akhmadfabiyan/web-watermark';
 | Token khusus per proyek (nama proyek + klien + tanggal) | `WATERMARK_TOKEN=...` | `WATERMARK_TOKEN=...` |
 | Matikan console log (situs dengan CSP ketat) | `WATERMARK_CONSOLE=false` | `<Watermark console={false} />` |
 | CSP nonce | otomatis dari `Vite::useCspNonce()` | `<Watermark nonce={nonce} />` |
+| Matikan gambar OG otomatis | `WATERMARK_OG=false` | jangan pakai `withOg` |
+| Warna OG sesuai brand | tambahkan `<meta name="theme-color" content="#7c2d12">` | `export const viewport = { themeColor: '#7c2d12' }` |
 
 ## Verifikasi
 
@@ -115,8 +157,8 @@ Situs klien tidak memuat script dari server/GitHub saat runtime. Itu kode jarak 
 
 ```
 cli/watermark.mjs          keygen · encrypt-key · sign · verify (Node, tanpa dependency)
-packages/laravel/          middleware + service provider
-packages/next/             komponen <Watermark />
+packages/laravel/          middleware + service provider + generator OG (GD, font Geist OFL)
+packages/next/             komponen <Watermark /> + withOg / route OG (next/og)
 public.pem                 public key untuk verify
 private-key.enc.json       private key terenkripsi (backup)
 LEGAL.md                   riset hukum + klausul kontrak

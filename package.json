@@ -1,7 +1,7 @@
 {
   "name": "@akhmadfabiyan/web-watermark",
-  "version": "0.1.0",
-  "description": "Signed, disclosed authorship watermark (dev-signature) for Next.js, plus the signing CLI.",
+  "version": "0.1.1",
+  "description": "Signed, disclosed authorship watermark (dev-signature) and fallback OG image for Next.js, plus the signing CLI.",
   "author": "Akhmad Fabiyan A.M.M (https://akhmadfabiyan.com)",
   "license": "MIT",
   "type": "module",
@@ -9,6 +9,10 @@
     ".": {
       "types": "./packages/next/index.d.ts",
       "default": "./packages/next/index.js"
+    },
+    "./og": {
+      "types": "./packages/next/og.d.ts",
+      "default": "./packages/next/og.js"
     }
   },
   "bin": {
@@ -17,16 +21,23 @@
   "files": [
     "packages/next/index.js",
     "packages/next/index.d.ts",
+    "packages/next/og.js",
+    "packages/next/og.d.ts",
     "cli/watermark.mjs",
     "public.pem"
   ],
   "scripts": {
-    "test": "node --test cli/watermark.test.mjs packages/next/index.test.mjs"
+    "test": "node --test cli/watermark.test.mjs packages/next/index.test.mjs packages/next/og.test.mjs"
   },
   "peerDependencies": {
+    "next": ">=14",
     "react": ">=18"
   },
+  "peerDependenciesMeta": {
+    "next": { "optional": true }
+  },
   "devDependencies": {
+    "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

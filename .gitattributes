@@ -9,3 +9,4 @@
 /packages/next/index.test.mjs export-ignore
 /.gitattributes export-ignore
 /.gitignore export-ignore
+/packages/next/og.test.mjs export-ignore
