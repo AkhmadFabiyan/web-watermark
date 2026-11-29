@@ -1,0 +1,33 @@
+{
+  "name": "@akhmadfabiyan/web-watermark",
+  "version": "0.1.0",
+  "description": "Signed, disclosed authorship watermark (dev-signature) for Next.js, plus the signing CLI.",
+  "author": "Akhmad Fabiyan A.M.M (https://akhmadfabiyan.com)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./packages/next/index.d.ts",
+      "default": "./packages/next/index.js"
+    }
+  },
+  "bin": {
+    "web-watermark": "cli/watermark.mjs"
+  },
+  "files": [
+    "packages/next/index.js",
+    "packages/next/index.d.ts",
+    "cli/watermark.mjs",
+    "public.pem"
+  ],
+  "scripts": {
+    "test": "node --test cli/watermark.test.mjs packages/next/index.test.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
