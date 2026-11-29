@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "kdf": "scrypt",
+  "N": 131072,
+  "r": 8,
+  "p": 1,
+  "cipher": "aes-256-gcm",
+  "salt": "yKsgSrSgrssg3B4lx71HNQ",
+  "iv": "Lh2RcD3-Xpw0mkZ1",
+  "tag": "wo-FHTZ7LLtIJXLKyU4kSw",
+  "data": "s6HiAz9TFtAhNYe9UsrnTuZMLw-A-MQ3PD43Hwb1zf4mUALwJ0RBWASYr24JDjBUMoYX8lgB44zhC1y7oIGBso9SjGPxUc0J77X-N6XlWUZtdjJNECNxpN0g36eyZVOeBh6owg1F4kOvhJy__K24GLf2L-WmQxc"
+}
